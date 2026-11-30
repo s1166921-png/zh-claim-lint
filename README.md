@@ -31,6 +31,8 @@ examples/draft.txt:2:19: [percent] 原文未找到：18%
 
 工具认得等值的写法，所以原文的 `1.2万元` 与草稿的 `12,000元` 不会触发告警。
 
+想固定版本？可从 [v0.1.0 发布页](https://github.com/s1166921-png/zh-claim-lint/releases/tag/v0.1.0) 下载源码 ZIP（含虚构样例），解压后用同一条 Python 命令试用。
+
 ## 日常使用
 
 ```sh
