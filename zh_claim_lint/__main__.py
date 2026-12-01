@@ -32,7 +32,8 @@ def main(argv=None) -> int:
                          ensure_ascii=True, indent=2))
     elif findings:
         for f in findings:
-            print(f"{args.draft}:{f.line}:{f.column}: [{f.kind}] 原文未找到：{f.text}")
+            reason = "货币符号与单位冲突" if f.normalized.startswith("conflict:") else "原文未找到"
+            print(f"{args.draft}:{f.line}:{f.column}: [{f.kind}] {reason}：{f.text}")
     else:
         print("未发现需复核的结构化声明。")
     return int(bool(findings))

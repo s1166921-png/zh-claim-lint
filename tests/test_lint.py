@@ -75,3 +75,35 @@ class CLITests(unittest.TestCase):
             source.write_text(" ", encoding="utf-8")
             result = self.run_cli(str(source), str(source))
             self.assertEqual(result.returncode, 2)
+
+    def test_currency_symbols_preserve_explicit_jpy(self):
+        with tempfile.TemporaryDirectory() as folder:
+            src = Path(folder, "source.txt")
+            draft = Path(folder, "draft.txt")
+            src.write_text("费用为1,200元。", encoding="utf-8")
+            for symbol in ("¥", "￥"):
+                with self.subTest(symbol=symbol):
+                    amount = f"{symbol}1,200 日元"
+                    message = f"📦复核：{amount}  。"
+                    draft.write_text(message, encoding="utf-8")
+                    result = self.run_cli(str(src), str(draft), "--format", "json")
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    hit, = json.loads(result.stdout)["findings"]
+                    self.assertEqual((hit["normalized"], hit["text"]), ("JPY:1200", amount))
+                    self.assertEqual((hit["start"], hit["end"]), (4, 4 + len(amount)))
+            src.write_text("费用为1,200日元。", encoding="utf-8")
+            self.assertEqual(self.run_cli(str(src), str(draft)).returncode, 0)
+
+    def test_symbol_scales_and_default_currency(self):
+        self.assertEqual(check("12000日元", "￥1.2 万 日元"), [])
+        self.assertEqual(check("12000元", "￥1.2 万；¥1.2 万 人民币；￥12,000 元"), [])
+        hit, = check("", "金额¥12  。")
+        self.assertEqual((hit.normalized, hit.text), ("CNY:12", "¥12"))
+
+    def test_explicit_non_yen_currency_is_not_hidden_by_symbol(self):
+        self.assertTrue(check("1200元", "¥1,200 美元"))
+        self.assertTrue(check("1200美元", "¥1,200 美元"))
+        hit, = check("¥1,200 美元", "¥1,200 美元")
+        self.assertEqual((hit.kind, hit.normalized, hit.text),
+                         ("money", "conflict:¥/USD:1200", "¥1,200 美元"))
+        self.assertTrue(check("¥1,200 美元", "1200美元"))

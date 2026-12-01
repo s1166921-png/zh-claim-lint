@@ -31,7 +31,9 @@ examples/draft.txt:2:19: [percent] 原文未找到：18%
 
 工具认得等值的写法，所以原文的 `1.2万元` 与草稿的 `12,000元` 不会触发告警。
 
-想固定版本？可从 [v0.1.0 发布页](https://github.com/s1166921-png/zh-claim-lint/releases/tag/v0.1.0) 下载源码 ZIP（含虚构样例），解压后用同一条 Python 命令试用。
+当前主分支区分 `¥1,200 日元` 与 `1,200 元`。单写 `¥` 或 `￥` 加数值时仍默认是人民币，日元请加「日元」。符号与其他已支持币种的单位冲突时会提示复核。
+
+想试用首个固定版本？可从 [v0.1.0 发布页](https://github.com/s1166921-png/zh-claim-lint/releases/tag/v0.1.0) 下载源码 ZIP（含虚构样例），解压后用同一条 Python 命令试用；上述币种修复不在该版本中。
 
 ## 日常使用
 
@@ -63,7 +65,7 @@ python -m unittest discover -s tests -v
 
 ## English
 
-An offline editorial lint for Chinese drafts. It compares structured dates, monetary amounts, percentages, and notice identifiers against a supplied source file. It flags values for **human review**, not semantic factuality. Run the fictional demo above or pass two UTF-8 files with optional JSON output.
+An offline editorial lint for Chinese drafts. It compares structured dates, monetary amounts, percentages, and notice identifiers against a supplied source file. It flags values for **human review**, not semantic factuality. On the current main branch, an explicit 日元 suffix makes a ¥/￥ amount JPY; a bare symbol defaults to CNY. Conflicting suffixes are flagged. Run the fictional demo above or pass two UTF-8 files with optional JSON output.
 
 ## 同系列 / Related
 

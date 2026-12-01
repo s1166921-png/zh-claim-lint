@@ -23,7 +23,7 @@ _PAT = re.compile(
     rf"|(?P<percent_range>(?P<low>{_N}){_GAP}%?{_GAP}[-~～–—至到]{_GAP}(?P<high>{_NUM}){_GAP}%)"
     rf"|(?P<percent>(?P<pct>{_N}){_GAP}%)"
     rf"|(?P<money>(?P<amount>{_N}){_GAP}(?P<scale>[万亿]?){_GAP}(?P<unit>{'|'.join(_UNITS)}))"
-    rf"|(?P<yuan>¥{_GAP}(?P<yuan_amount>{_NUM}){_GAP}(?P<yuan_scale>[万亿])?)"
+    rf"|(?P<yuan>¥{_GAP}(?P<yuan_amount>{_NUM})(?:{_GAP}(?P<yuan_scale>[万亿]))?(?:{_GAP}(?P<yuan_unit>{'|'.join(_UNITS)}))?)"
 )
 
 
@@ -77,13 +77,17 @@ def _claims(text: str):
             value = f"{_UNITS[match['unit']]}:{_scaled(match['amount'], match['scale'])}"
         else:
             kind = "money"
-            value = f"CNY:{_scaled(match['yuan_amount'], match['yuan_scale'] or '')}"
+            currency = _UNITS[match["yuan_unit"] or "元"]
+            if currency not in ("CNY", "JPY"):
+                currency = f"conflict:¥/{currency}"
+            value = f"{currency}:{_scaled(match['yuan_amount'], match['yuan_scale'] or '')}"
         yield kind, value, *match.span()
 
 
 def check(source: str, draft: str) -> list[Finding]:
     """Flag draft occurrences whose structured value is absent from source."""
-    supported = {(kind, value) for kind, value, *_ in _claims(source)}
+    supported = {(kind, value) for kind, value, *_ in _claims(source)
+                 if not value.startswith("conflict:")}
     starts = [0] + [m.end() for m in re.finditer(r"\r\n|[\r\n]", draft)]
     findings = []
     for kind, value, start, end in _claims(draft):
